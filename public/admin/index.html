@@ -162,10 +162,11 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
     </div>
 
     <div class="sec">
-      <h3>5. Photos</h3>
+      <h3>5. Photos <span class="note" id="photoCount" style="font-weight:500">0 of 30</span></h3>
       <div class="photos" id="photos"></div>
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
-      <div class="note">The first photo is the main photo. Use ◀ ▶ to reorder. Photos are resized automatically before upload.</div>
+      <div class="note" id="photoErr" role="alert" style="color:#b3261e;font-weight:600" hidden></div>
+        <div class="note">Up to 30 photos per car. You can choose many at once. The first photo is the main photo. Use ◀ ▶ to reorder. Photos are resized automatically before upload.</div>
     </div>
 
     <div class="sec">
@@ -329,12 +330,15 @@ $("#cfxTest").onclick=()=>{const u=$("#carfaxUrl").value.trim();if(!/^https:\/\/
 $("#carfaxUrl").addEventListener("change",e=>{const u=e.target.value.trim();if(u&&!/^https:\/\/(www\.)?carfax\.com\//i.test(u))toast("Carfax links must start with https://www.carfax.com/ — otherwise it won't be saved",4000);});
 
 /* Photos */
+const MAX_PHOTOS = 30;
 function renderPhotos() {
   const p = cur.photos;
+  $("#photoCount").textContent = p.length + " of " + MAX_PHOTOS;
+  const errs = cur._photoErr || []; $("#photoErr").hidden = !errs.length; $("#photoErr").textContent = errs.join(" ");
   $("#photos").innerHTML = p.map((u, i) => `<div class="ph${i ? "" : " main"}" style="background-image:url('${esc(u)}')">${i ? "" : '<span class="tag">Main</span>'}
     <div class="ctl"><button type="button" data-mv="${i}" data-d="-1" aria-label="Move left">◀</button><button type="button" data-rm="${i}" aria-label="Remove">✕</button><button type="button" data-mv="${i}" data-d="1" aria-label="Move right">▶</button></div></div>`).join("")
     + (cur._uploading || []).map((n) => `<div class="ph up">Uploading ${esc(n)}…</div>`).join("")
-    + `<div class="drop" id="addPhotos">＋ Add photos<br><span style="font-weight:500">tap to choose or take</span></div>`;
+    + (p.length + (cur._uploading || []).length < MAX_PHOTOS ? `<div class="drop" id="addPhotos">＋ Add photos<br><span style="font-weight:500">tap to choose or take</span></div>` : "");
 }
 $("#photos").addEventListener("click", (e) => {
   if (e.target.closest("#addPhotos")) return $("#photoInput").click();
@@ -345,13 +349,28 @@ $("#photos").addEventListener("click", (e) => {
   renderPhotos();
 });
 $("#photoInput").onchange = async (e) => {
-  const files = [...e.target.files]; e.target.value = "";
-  cur._uploading = (cur._uploading || []).concat(files.map((f) => f.name)); renderPhotos();
-  for (const f of files) {
-    busy++;
-    try { const blob = await shrink(f); const { url } = await api("/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob }); cur.photos.push(url); }
-    catch (err) { toast("Photo failed: " + err.message); }
-    finally { busy--; cur._uploading.splice(cur._uploading.indexOf(f.name), 1); renderPhotos(); }
+  const picked = [...e.target.files]; e.target.value = "";
+  const car = cur; // keep these photos with this car even if another one is opened meanwhile
+  const show = () => { if (cur === car) renderPhotos(); };
+  car._uploading = car._uploading || []; if (!car._uploading.length) car._photoErr = [];
+  const room = Math.max(0, MAX_PHOTOS - car.photos.length - car._uploading.length);
+  const files = picked.slice(0, room);
+  if (picked.length > room) car._photoErr.push(`Limit is ${MAX_PHOTOS} photos: ${picked.length - room} not added.`);
+  car._uploading.push(...files.map((f) => f.name)); busy += files.length; show();
+  const send = async (f) => { const blob = await shrink(f); return (await api("/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob })).url; };
+  const one = async (f) => {
+    try { return await send(f); }
+    catch (err) {
+      if (PW) { await new Promise((r) => setTimeout(r, 1000)); try { return await send(f); } catch (e2) { err = e2; } } // one retry
+      car._photoErr.push(f.name + " failed: " + err.message + "."); return null;
+    }
+  };
+  for (let i = 0; i < files.length; i += 3) { // three at a time, kept in the order chosen
+    const group = files.slice(i, i + 3);
+    const urls = await Promise.all(group.map(one));
+    car.photos.push(...urls.filter(Boolean));
+    for (const f of group) { busy--; car._uploading.splice(car._uploading.indexOf(f.name), 1); }
+    show();
   }
 };
 function shrink(file, max = 1600) {
@@ -401,7 +420,7 @@ $("#saveBtn").onclick = async () => {
   cur.featured = $("#featured").checked;
   if (!cur.year || !cur.make || !cur.model) return toast("Year, make and model are required");
   if (!cur.photos.length && !confirmInline("Save without any photos?")) return;
-  const { isNew, _uploading, ...car } = cur; car.updated = new Date().toISOString();
+  const { isNew, _uploading, _photoErr, ...car } = cur; car.updated = new Date().toISOString();
   const before = CARS.slice();
   if (isNew) CARS.unshift(car); else CARS = CARS.map((c) => (c.id === car.id ? car : c));
   $("#saveBtn").disabled = true;

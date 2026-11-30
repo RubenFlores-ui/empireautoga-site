@@ -235,6 +235,7 @@ section{padding:80px 0}
 .m-thumbs:empty{display:none}
 .m-th{flex:none;width:86px;height:56px;border-radius:4px;border:2px solid transparent;background:#ddd center/cover;cursor:pointer;padding:0}
 .m-th.on{border-color:var(--blue)}
+.m-th{overflow:hidden}.m-th img{display:block;width:100%;height:100%;object-fit:cover}
 .modal-box .det{padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
 .modal-box .det table{margin:0}
 .pbadge{position:absolute;bottom:0;left:0;right:0;background:rgba(224,161,0,.92);color:#111;font-family:Oswald;text-transform:uppercase;text-align:center;font-size:14px;padding:5px}
@@ -851,7 +852,7 @@ function openCar(stock,fromNav){
   $("#mMedia").className="m-media"+(c.video?" has-video":"");
   $("#mMedia").innerHTML=`<div class="m-photo" id="mMain" role="img" aria-label="${title(c)}" style="background-image:url('${photos[0]}')"></div>`+
     (c.video?`<div class="m-video"><video id="mVid" src="${c.video}" autoplay muted loop playsinline controls preload="auto"></video><span class="m-vlabel">▶ Walk-around video</span></div>`:"");
-  $("#mThumbs").innerHTML=photos.length>1?photos.map((p,i)=>`<button class="m-th${i?"":" on"}" style="background-image:url('${p}')" onclick="setPhoto(this,${i})" aria-label="Photo ${i+1}"></button>`).join(""):"";
+  $("#mThumbs").innerHTML=photos.length>1?photos.map((p,i)=>`<button class="m-th${i?"":" on"}" onclick="setPhoto(this,${i})" aria-label="Photo ${i+1} of ${photos.length}"><img src="${p}" alt="" loading="lazy" decoding="async"></button>`).join(""):"";
   $("#mThumbs").dataset.stock=stock;
   $("#mDet").innerHTML=`<div><h2>${title(c)}</h2><div class="trim" style="color:var(--muted)">${c.trim}</div>${c.status==="pending"?'<div class="pill-pend">Sale Pending</div>':""}
    <div class="price" style="font-family:Oswald;font-size:32px;color:var(--blue);margin-top:10px">${c.price?money(c.price)+" *":"Call for Price"}</div>
