@@ -15,13 +15,26 @@ export const SEED = [
 ];
 
 import { getStore } from "@netlify/blobs";
+
+// Photos first loaded from DealerCenter, now kept on this site. Saved inventory may still hold the old links, so swap them when reading.
+const OWN_PHOTOS = {
+  "202610-d4e9aa8516ec47a7a5aafb2debf3219b.jpg": "/media/cars/a0049.jpg",
+  "202611-2e8813d32e63454f94f9274e2f29f924.jpg": "/media/cars/504773.jpg",
+  "202610-b1ca344b022d42c180583dbc9c68befd.jpg": "/media/cars/460466.jpg",
+  "202609-c5093c2d02ed47318f3c60c6f7632e1b.jpg": "/media/cars/303052.jpg",
+  "202610-50286760a2e746708a6982fe95497368.jpg": "/media/cars/094704.jpg",
+  "202609-68ced31d0dde48af876929d462242be0.jpg": "/media/cars/527493.jpg",
+  "202611-c5baff35885d44e4ac21d109882f5cc2.jpg": "/media/cars/20062.jpg",
+};
+export const ownPhotos = (c) => ({ ...c, photos: (c.photos || []).map((u) => (/^https:\/\/imagescf\.dealercenter\.net\//.test(u) && OWN_PHOTOS[u.split("/").pop()]) || u) });
+
 // Load saved inventory (or the starting list), filling in any VIN / Carfax details from the
 // starting list that haven't been entered yet for the same stock number.
 export async function loadCars() {
   const saved = await getStore({ name: "inventory", consistency: "strong" }).get("cars", { type: "json" });
-  if (!saved) return SEED;
+  if (!saved) return SEED.map(ownPhotos);
   const byStock = new Map(SEED.map((c) => [String(c.stock).toLowerCase(), c]));
-  return saved.map((c) => {
+  return saved.map(ownPhotos).map((c) => {
     const s = byStock.get(String(c.stock || "").toLowerCase());
     if (!s) return c;
     return { ...c, vin: c.vin || s.vin, carfaxUrl: c.carfaxUrl || s.carfaxUrl, carfaxValue: c.carfaxValue || s.carfaxValue };

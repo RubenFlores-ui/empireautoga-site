@@ -9,3 +9,14 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Old DealerCenter addresses
+[[redirects]]
+  from = "/schedule-test-drive/*"
+  to = "/contact-us/"
+  status = 301
+
+[[redirects]]
+  from = "/car-rental-detail/*"
+  to = "/car-rental/"
+  status = 301

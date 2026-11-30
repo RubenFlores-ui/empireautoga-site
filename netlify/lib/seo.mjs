@@ -1,8 +1,8 @@
 // Single source for SEO text and structured data (used by the build script and the vehicle/sitemap functions).
 export const SITE = "https://www.empireautoga.com";
 export const PHONE = "+1-678-383-6024";
-export const LOGO = "https://dcdws.blob.core.windows.net/dws-9988903-83873-media/sites/83873/2026/10/Empire-Auto-Group-Automotive-Logo.png";
-export const BANNER = "https://dcdws.blob.core.windows.net/dws-9988903-83873-media/sites/43198/2023/02/homepage-banner-68.jpg";
+export const LOGO = SITE + "/media/logo.png";
+export const BANNER = SITE + "/media/hero-wide.jpg";
 export const GOOGLE = "https://maps.google.com/?cid=11119747200892116993";
 export const FACEBOOK = "https://www.facebook.com/Empireautogrp";
 
@@ -17,6 +17,7 @@ export const PAGES = {
   about:        { path: "/about-us/",         title: "About Empire Auto Group | Cartersville Used Car Dealer",      desc: "Family-focused used car dealer in Cartersville, GA built on honesty and integrity. Meet the team and see why customers come back." },
   testimonials: { path: "/testimonials/",     title: "Customer Reviews | Empire Auto Group, Cartersville GA",       desc: "Read what real customers say about buying a used car at Empire Auto Group in Cartersville, GA." },
   contact:      { path: "/contact-us/",       title: "Contact & Directions | Empire Auto Group Cartersville",       desc: "Visit us at 305 S Tennessee St, Cartersville, GA 30120. Open by appointment Mon–Fri 10–6:30, Sat 9–12. Call (678) 383-6024 or send a message." },
+  privacy:      { path: "/privacy-policy/",   title: "Privacy Policy | Empire Auto Group",                              desc: "How Empire Auto Group in Cartersville, GA collects, uses and protects information submitted through this website." },
 };
 
 export const DEALER_ID = SITE + "/#dealer";
