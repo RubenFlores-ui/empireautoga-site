@@ -249,6 +249,14 @@ section{padding:80px 0}
 .modal-box table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
 .modal-box td{padding:7px 0;border-bottom:1px solid #eee}
 .modal-box td:first-child{color:var(--muted);font-weight:600}
+.veh-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.veh-acts .btn{text-align:center;padding:13px 10px;font-family:inherit;line-height:1.25;display:flex;align-items:center;justify-content:center}
+.veh-acts .btn.alt{background:#2a2c31;color:#fff}
+.veh-acts .btn.alt:hover,.veh-acts .btn.alt[aria-expanded=true]{background:var(--blue-d)}
+.veh-ask{margin-top:18px;padding:18px;border:1px solid #2b2d32;border-radius:6px;background:#141518}
+.veh-ask h3{font-size:20px;margin:0}.veh-ask .veh-ref{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.veh-ask .btn{margin-top:14px;width:100%}.veh-ask label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+.veh-ask [hidden]{display:none}
 .modal-box .acts{display:flex;gap:10px;flex-wrap:wrap}
 .modal-box .acts .btn{flex:1;text-align:center;padding:12px 10px}
 
@@ -449,7 +457,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
 <main id="page-apply" class="page">
   <div class="page-head"><h1>Apply for Car Financing Online</h1><div class="crumbs"><a href="/">Home</a> / Apply Online</div></div>
   <section><div class="wrap">
-    <form class="form-card app-form" novalidate name="credit-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return sendForm(event,'Credit Application')">
+    <form class="form-card app-form" novalidate name="credit-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-subject="Credit Application">
       <input type="hidden" name="form-name" value="credit-application"><p hidden><input name="bot-field"></p>
       <div class="buyer-tabs"><button type="button" class="on" data-tab="buyer">Buyer</button><button type="button" data-tab="cobuyer">Co-Buyer</button></div>
       <p class="note" style="margin:0 0 6px">All fields marked with an asterisk (*) are required</p>
@@ -577,7 +585,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
       </div>
       <a class="btn ghost-d" href="tel:+16783836024">Or Call (678) 383-6024</a>
     </div>
-    <form class="form-card" style="margin:0" name="rental-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return sendForm(event,'Car Rental Request')">
+    <form class="form-card" style="margin:0" name="rental-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-subject="Car Rental Request">
       <input type="hidden" name="form-name" value="rental-request"><p hidden><input name="bot-field"></p>
       <h3>Prefer to Book Direct?</h3>
       <p class="note" style="margin:-4px 0 14px">Send us your dates and we'll call you to set it up.</p>
@@ -607,7 +615,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
       <p>We'll be glad to go get what you're looking for. With our access to a <b>nationwide database of vehicles</b>, we'll find the right one for you.</p>
       <p class="finder-cta">Tell us what you want below and we'll get to work.</p>
     </div>
-    <form class="form-card" name="car-finder" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return sendForm(event,'Car Finder Request')">
+    <form class="form-card" name="car-finder" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-subject="Car Finder Request">
       <input type="hidden" name="form-name" value="car-finder"><p hidden><input name="bot-field"></p>
       <div class="form-grid">
         <div><label>Name *</label><input name="Name" required></div>
@@ -682,7 +690,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
 <main id="page-contact" class="page">
   <div class="page-head"><h1>Contact &amp; Directions</h1><div class="crumbs"><a href="/">Home</a> / Contact Us</div></div>
   <section><div class="wrap two">
-    <form class="form-card" style="margin:0" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return sendForm(event,'Website Contact / Test Drive')">
+    <form class="form-card" style="margin:0" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-subject="Website Contact / Test Drive">
       <input type="hidden" name="form-name" value="contact"><p hidden><input name="bot-field"></p>
       <h3>Send Us a Message or Book a Test Drive</h3>
       <div class="form-grid">
@@ -821,7 +829,13 @@ function openCar(stock,fromNav){
    <div class="price" style="font-family:Oswald;font-size:32px;color:var(--blue);margin-top:10px">${c.price?money(c.price)+" *":"Call for Price"}</div>
    ${c.price?'<div style="font-size:12px;color:var(--muted)">*Includes Dealer Fees</div>':''}
    ${badges(c,true)}
-   <div class="acts" style="margin-top:16px"><a class="btn" href="tel:+16783836024">Call Now</a><a class="btn" style="background:#222" href="/contact-us/" onclick="pick('${c.id}')">Test Drive</a><a class="btn" style="background:#222" href="/apply-online/" onclick="pick('${c.id}')">Get Approved</a></div></div>
+   <div class="veh-acts">
+     <button type="button" class="btn" data-ask="availability" aria-expanded="false" aria-controls="vehAsk" onclick="vehAsk('availability')">Confirm Availability</button>
+     <button type="button" class="btn alt" data-ask="drive" aria-expanded="false" aria-controls="vehAsk" onclick="vehAsk('drive')">Schedule a Test Drive</button>
+     <a class="btn alt" href="/apply-online/" onclick="pick('${c.id}')">Apply Online</a>
+     <a class="btn alt" href="tel:+16783836024">Call Now</a>
+   </div>
+   ${vehForm(c)}</div>
    <table><tr><td>Year</td><td>${c.year}</td></tr><tr><td>Make</td><td>${c.make}</td></tr><tr><td>Model</td><td>${c.model}</td></tr>
    <tr><td>Trim</td><td>${c.trim}</td></tr><tr><td>Body</td><td>${c.body}</td></tr><tr><td>Mileage</td><td>${c.miles?c.miles.toLocaleString()+" mi":"—"}</td></tr><tr><td>Stock #</td><td>${c.stock||"—"}</td></tr>${[["Engine",c.engine],["Drivetrain",c.drivetrain],["Transmission",c.transmission],["Fuel",c.fuel],["Exterior",c.extColor],["Interior",c.intColor],["VIN",c.vin]].filter(r=>r[1]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
    ${c.description?`<p style="grid-column:1/-1;color:#3a3d42;white-space:pre-line">${c.description}</p>`:""}`;
@@ -829,6 +843,38 @@ function openCar(stock,fromNav){
   if(c.vin&&c.price)cgRefresh();
   const v=$("#mVid");if(v){v.play&&v.play().catch(()=>{});}
 }
+/* Confirm Availability / Schedule a Test Drive, inside each vehicle's details.
+   Both send through the existing "contact" Netlify form (same fields), so they reach the same inbox and alerts. */
+const ASK={availability:{type:"Confirm Availability",head:"Is this vehicle still available?",btn:"Check Availability"},drive:{type:"Schedule a Test Drive",head:"Schedule a Test Drive",btn:"Request Test Drive"}};
+function vehForm(c){const ref=title(c)+(c.stock?" (Stock # "+c.stock+")":"");
+  return `<form id="vehAsk" class="veh-ask" name="contact" method="POST" hidden onsubmit="return sendVehAsk(event)">
+    <input type="hidden" name="form-name" value="contact"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+    <input type="hidden" name="Vehicle" value="${ref}"><input type="hidden" name="Message">
+    <h3 id="vehAskHead"></h3><p class="veh-ref">${ref}</p>
+    <div class="form-grid">
+      <div><label for="vaName">Name *</label><input id="vaName" name="Name" autocomplete="name" required></div>
+      <div><label for="vaPhone">Phone *</label><input id="vaPhone" name="Phone" type="tel" autocomplete="tel" required></div>
+      <div class="full"><label for="vaEmail">Email</label><input id="vaEmail" name="Email" type="email" autocomplete="email"></div>
+      <div data-drive><label for="vaDate">Preferred Date *</label><input id="vaDate" name="Date" type="date"></div>
+      <div data-drive><label for="vaTime">Preferred Time</label><select id="vaTime" name="Time"><option>Morning</option><option>Midday</option><option>Afternoon</option></select></div>
+      <div class="full"><label for="vaNote">Questions or comments</label><textarea id="vaNote"></textarea></div>
+    </div>
+    <p class="note" data-drive>Test drives are by appointment. We'll call to confirm your time.</p>
+    <button class="btn" id="vehAskBtn"></button>
+    <div class="ok" role="status">Thanks! We got your request and will contact you shortly.</div>
+    <div class="err" role="alert">Sorry — your request couldn't be sent. Please call us at <a href="tel:+16783836024">(678) 383-6024</a>.</div>
+  </form>`;}
+function vehAsk(kind){const f=$("#vehAsk"),closing=!f.hidden&&f.dataset.kind===kind,drive=kind==="drive",b=$("#vehAskBtn");
+  f.hidden=closing;f.dataset.kind=kind;
+  document.querySelectorAll("[data-ask]").forEach(x=>x.setAttribute("aria-expanded",String(!closing&&x.dataset.ask===kind)));
+  if(closing)return;
+  $("#vehAskHead").textContent=ASK[kind].head;b.dataset.label=ASK[kind].btn;if(!b.disabled)b.textContent=ASK[kind].btn;
+  f.querySelectorAll(".ok,.err").forEach(x=>x.style.display="none");
+  f.querySelectorAll("[data-drive]").forEach(x=>{x.hidden=!drive;x.querySelectorAll("input,select").forEach(i=>i.disabled=!drive)});
+  const d=new Date();$("#vaDate").min=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("#vaDate").required=drive;
+  f.scrollIntoView({block:"nearest",behavior:"smooth"});$("#vaName").focus({preventScroll:true});}
+function sendVehAsk(e){const f=e.target,t=ASK[f.dataset.kind].type,n=$("#vaNote").value.trim();
+  f.elements["Message"].value="Request: "+t+(n?" | Note: "+n:"");return sendForm(e,t);}
 /* CarGurus deal rating + Carfax report */
 const CFX={great:"Great Value",good:"Good Value",fair:"Fair Value","1own_great":"1-Owner Great Value","1own_good":"1-Owner Good Value","1own_fair":"1-Owner Fair Value"};
 function badges(c,big){
@@ -839,7 +885,7 @@ function badges(c,big){
 function cgRefresh(){window.CarGurus=window.CarGurus||{};CarGurus.DealRatingBadge=CarGurus.DealRatingBadge||{};CarGurus.DealRatingBadge.options=CarGurus.DealRatingBadge.options||{style:"STYLE1",minRating:"GOOD_PRICE",defaultHeight:"44"};const s=document.createElement("script");s.src="https://static.cargurus.com/js/api/en_US/1.0/dealratingbadge.js";s.async=true;document.body.appendChild(s);}
 function setPhoto(btn,i){const c=CARS.find(x=>x.id===$("#mThumbs").dataset.stock);$("#mMain").style.backgroundImage=`url('${(c.photos.length?c.photos:[c.img])[i]}')`;document.querySelectorAll(".m-th").forEach(b=>b.classList.toggle("on",b===btn))}
 document.addEventListener("change",e=>{if(e.target.id!=="applyVeh")return;const c=CARS.find(x=>title(x)===e.target.value);if(!c)return;const F=e.target.form.elements;F["Stock Number"].value=c.stock;F["Vehicle Year"].value=c.year;F["Vehicle Make"].value=c.make;F["Vehicle Model"].value=c.model;F["Vehicle Price"].value=money(c.price);});
-function closeModal(silent){const open=$("#modal").classList.contains("show");$("#modal").classList.remove("show");const v=$("#mVid");if(v)v.pause();if(!silent&&open&&VEH_RE.test(location.pathname)){history.pushState({},"",modalBase);document.title=(PAGES[pageFromPath(modalBase.split("?")[0])]||PAGES.inventory||{}).title||document.title;}}
+function closeModal(silent){const open=$("#modal").classList.contains("show");$("#modal").classList.remove("show");const v=$("#mVid");if(v&&v.pause)v.pause();if(!silent&&open&&VEH_RE.test(location.pathname)){history.pushState({},"",modalBase);document.title=(PAGES[pageFromPath(modalBase.split("?")[0])]||PAGES.inventory||{}).title||document.title;}}
 function pick(id){closeModal(true);const t=title(CARS.find(c=>c.id===id));try{sessionStorage.setItem("eag_pick",t)}catch{}["#applyVeh","#contactVeh"].forEach(s=>{$(s).value=t;$(s).dispatchEvent(new Event("change",{bubbles:true}))})}
 
 function fill(sel,label,vals){$(sel).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${v}</option>`).join("")}
@@ -889,6 +935,9 @@ document.querySelectorAll(".buyer-tabs button").forEach(b=>b.onclick=()=>showTab
 document.querySelectorAll("[data-show]").forEach(c=>c.addEventListener("change",()=>document.getElementById(c.dataset.show).classList.toggle("open",c.checked)));
 $("#hasCo").addEventListener("change",e=>document.getElementById("coFields").classList.toggle("open",e.target.checked));
 document.querySelectorAll("form button:not([type=button])").forEach(b=>b.dataset.label=b.textContent);
+// Attached here, not with onsubmit="...": Netlify rewrites <form> tags when publishing and breaks quotes inside onsubmit,
+// which skipped this code (no required-field checks, no application-alert email).
+document.querySelectorAll("form[data-subject]").forEach(f=>f.addEventListener("submit",e=>sendForm(e,f.dataset.subject)));
 
 /* ---------- page routing (real URLs) ---------- */
 const PAGES=window.PAGES||{};
