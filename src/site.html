@@ -115,6 +115,9 @@ section{padding:80px 0}
 
 .reviews{background:var(--black);color:#fff}
 .reviews .sec-title p{color:#aaa}
+/* Carfax Top-Rated Dealer box (Carfax's own widget) */
+.cfx-rating{margin:30px auto 0;max-width:498px}
+.cfx-rating [data-cfx-widget]{background:#fff;width:100%;height:314px;border-radius:8px;overflow:hidden}
 .rev-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
 .rev{background:var(--panel);border-radius:6px;padding:26px;border-top:3px solid var(--blue)}
 .rev p{color:#d8d8d8;font-size:15px}
@@ -412,6 +415,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
   <section class="reviews"><div class="wrap">
     <div class="sec-title"><h2>Trusted Dealership</h2><p>What our customers say</p><div class="bar"></div></div>
     <div class="rev-track" id="homeReviews"></div>
+    <div class="cfx-rating"><div data-cfx-widget data-compcode="KHZKKI5KF4" data-orientation="horizontal" version="2"></div></div>
   </div></section>
 
   <section class="easy"><div class="wrap">
@@ -686,6 +690,7 @@ input::placeholder,textarea::placeholder{color:#7c8087}
   <section class="reviews"><div class="wrap">
     <div class="sec-title"><h2>5.0 ★ Facebook &nbsp;·&nbsp; 4.8 ★ Google</h2><div class="bar"></div></div>
     <div class="rev-track" id="allReviews"></div>
+    <div class="cfx-rating"><div data-cfx-widget data-compcode="KHZKKI5KF4" data-orientation="horizontal" version="2"></div></div>
   </div></section>
 </main>
 
@@ -1033,5 +1038,6 @@ fetch("/api/inventory").then(r=>{if(!r.ok)throw 0;return r.json()}).then(list=>{
   .finally(initInventory);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 </script>
+<script id="cfx-script" src="https://ratings.carfax.com/top-rated/v1/js/cfx-loader.js" type="module"></script>
 </body>
 </html>
