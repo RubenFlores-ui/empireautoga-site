@@ -905,10 +905,13 @@ function vehAsk(kind){const f=$("#vehAsk"),closing=!f.hidden&&f.dataset.kind===k
 function sendVehAsk(e){const f=e.target,t=ASK[f.dataset.kind].type,n=$("#vaNote").value.trim();
   f.elements["Message"].value="Request: "+t+(n?" | Note: "+n:"");return sendForm(e,t);}
 /* CarGurus deal rating + Carfax report */
+// Carfax free-report link (same partner link the old DealerCenter site used): any car with a VIN gets a report button
+const CFX_FREE="https://www.carfax.com/VehicleHistory/p/Report.cfx?partner=DVW_1&vin=";
 const CFX={great:"Great Value",good:"Good Value",fair:"Fair Value","1own_great":"1-Owner Great Value","1own_good":"1-Owner Good Value","1own_fair":"1-Owner Fair Value"};
 function badges(c,big){
   const cg=c.vin&&c.price?`<span class="cg-badge" data-cg-vin="${c.vin}" data-cg-price="${c.price}" data-cg-height="${big?60:44}"></span>`:"";
-  const cf=c.carfaxUrl?`<a class="cfx" href="${c.carfaxUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${CFX[c.carfaxValue]?`<img src="https://partnerstatic.carfax.com/img/valuebadge/${c.carfaxValue}.svg" alt="CARFAX ${CFX[c.carfaxValue]}" height="${big?40:30}">`:'<b>CARFAX</b>'}<span>View Carfax Report</span></a>`:"";
+  const cfUrl=c.carfaxUrl||(/^[A-HJ-NPR-Z0-9]{17}$/i.test(c.vin||"")?CFX_FREE+encodeURIComponent(c.vin.toUpperCase()):"");
+  const cf=cfUrl?`<a class="cfx" href="${cfUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${CFX[c.carfaxValue]?`<img src="https://partnerstatic.carfax.com/img/valuebadge/${c.carfaxValue}.svg" alt="CARFAX ${CFX[c.carfaxValue]}" height="${big?40:30}">`:'<b>CARFAX</b>'}<span>View Carfax Report</span></a>`:"";
   return cg||cf?`<div class="badges${big?" big":""}">${cg}${cf}</div>`:"";
 }
 function cgRefresh(){window.CarGurus=window.CarGurus||{};CarGurus.DealRatingBadge=CarGurus.DealRatingBadge||{};CarGurus.DealRatingBadge.options=CarGurus.DealRatingBadge.options||{style:"STYLE1",minRating:"GOOD_PRICE",defaultHeight:"44"};const s=document.createElement("script");s.src="https://static.cargurus.com/js/api/en_US/1.0/dealratingbadge.js";s.async=true;document.body.appendChild(s);}
